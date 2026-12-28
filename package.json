@@ -1,0 +1,39 @@
+{
+  "name": "pocket-cricket",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,client \"node --watch server/index.ts\" \"vite\"",
+    "build": "tsc && vite build",
+    "start": "node server/index.ts",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "video": "npm run build && node scripts/how-to-video.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/anek-latin": "^6.0.1",
+    "@fontsource/bowlby-one": "^6.0.0",
+    "@fontsource/kalam": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
