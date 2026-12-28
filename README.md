@@ -75,9 +75,13 @@ Matches live in memory, so restarting the server ends them.
 
 Needs a Cloudflare account. `wrangler.jsonc` holds the settings, including the name that starts the free `workers.dev` address.
 
+Every push to `master` on GitHub is built and put live by Cloudflare. The connection is in the Cloudflare dashboard, in the Worker's build settings. It doesn't run the tests, so run them before you push.
+
+To try the Cloudflare version on this computer, or deploy from here without a push:
+
 ```sh
+npm run dev:cloudflare
 npx wrangler login        # once, opens the browser
-npm run dev:cloudflare    # optional: try the Cloudflare version on this computer
 npm run deploy
 ```
 
