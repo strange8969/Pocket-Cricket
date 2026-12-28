@@ -1,0 +1,9 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // The address people use. The matches themselves are in the Worker, in ../wrangler.jsonc, so deploy that first.
+  "name": "pocket-cricket",
+  "pages_build_output_dir": "../dist",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": { "bindings": [{ "name": "GAME", "class_name": "Game", "script_name": "pocket-cricket" }] }
+}

@@ -73,9 +73,14 @@ Matches live in memory, so restarting the server ends them.
 
 ### Cloudflare
 
-Needs a Cloudflare account. `wrangler.jsonc` holds the settings, including the name that starts the free `workers.dev` address.
+Needs a Cloudflare account. The game is in two parts, both called `pocket-cricket`:
 
-Every push to `master` on GitHub is built and put live by Cloudflare. The connection is in the Cloudflare dashboard, in the Worker's build settings. It doesn't run the tests, so run them before you push.
+- a **Pages** project (`pages/`), which serves the page at a `pages.dev` address. Share this one: from some networks in India the `workers.dev` address is very slow
+- a **Worker** (`wrangler.jsonc`, `worker/`), which runs the matches and also has its own `workers.dev` address
+
+Deploy the Worker first, because the Pages project uses it. `npm run deploy` does both in order.
+
+Every push to `master` on GitHub is built by Cloudflare. The connection is in the Cloudflare dashboard, in the Worker's build settings. For a push to update both parts, the deploy command there must be `npm run release`, and the build token needs the "Cloudflare Pages: Edit" permission. It doesn't run the tests, so run them before you push.
 
 To try the Cloudflare version on this computer, or deploy from here without a push:
 
@@ -86,7 +91,7 @@ npm run deploy
 ```
 
 - All matches live in the memory of one Durable Object, so deploying again ends them. Cloudflare can restart it too, though rarely.
-- That object runs near whoever connects to it first. Players far from there will notice a longer delay.
+- That object is asked to run in Asia (`worker/site.ts`). Players far from there will notice a longer delay.
 - The object is kept awake while anyone is connected or a match is waiting for its players, and that time counts towards the daily free limit.
 
 ### Anywhere else

@@ -26,3 +26,6 @@ export function rangeOf(header: string | undefined, size: number): { start: numb
   const end = first && last ? Math.min(Number(last), size - 1) : size - 1;
   return start > end ? 'bad' : { start, end };
 }
+
+/** Paths Cloudflare Pages passes to the code in worker/site.ts. wrangler.jsonc has the same list for the Worker. */
+export const ROUTES = ['/ws', '/healthz', '/r/*', '/assets/*.mp4'];
