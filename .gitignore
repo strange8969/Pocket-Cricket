@@ -4,4 +4,6 @@ test-results/
 playwright-report/
 *.log
 .env
+.dev.vars
+.wrangler/
 .playwright-mcp/

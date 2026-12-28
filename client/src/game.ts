@@ -120,6 +120,8 @@ class Game {
       }
       case 'room':
         return this.set({ room: m.room, roomAt: performance.now(), resuming: false, queuedAt: null, message: null });
+      case 'ping':
+        return this.send({ t: 'pong' });
       case 'queued':
         return this.set({ queuedAt: performance.now(), message: null });
       case 'idle':

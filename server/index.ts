@@ -1,11 +1,10 @@
 import { networkInterfaces } from 'node:os';
 import { GAME_NAME } from '../shared/rules.ts';
 import { createGameServer } from './app.ts';
+import { botDelay } from './hub.ts';
 
 const port = Number(process.env.PORT ?? 3000);
-// How long the computer "thinks", in ms. The end-to-end tests shorten it.
-const botDelay = Number(process.env.BOT_DELAY_MS);
-const server = createGameServer(botDelay > 0 ? { botMin: botDelay, botMax: botDelay } : {});
+const server = createGameServer(botDelay(process.env.BOT_DELAY_MS));
 
 server.http.on('error', (e: NodeJS.ErrnoException) => {
   console.error(e.code === 'EADDRINUSE' ? `Port ${port} is already in use. Set PORT to another one.` : e);

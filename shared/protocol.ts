@@ -35,6 +35,8 @@ export const clientMessage = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('act'), step: z.int(), action }),
   z.strictObject({ t: z.literal('rematch') }),
   z.strictObject({ t: z.literal('leave') }),
+  /** The answer to a ping. */
+  z.strictObject({ t: z.literal('pong') }),
 ]);
 
 export type ClientMessage = z.input<typeof clientMessage>;
@@ -72,5 +74,6 @@ export type ServerMessage =
   | { t: 'queued' }
   | { t: 'idle' } // out of the queue or the room
   | { t: 'gone' } // the seat to resume no longer exists
+  | { t: 'ping' } // is anyone there?
   | { t: 'replaced' } // the seat was opened somewhere else
   | { t: 'error'; code: ErrorCode; message: string };

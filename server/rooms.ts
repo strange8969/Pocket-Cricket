@@ -44,7 +44,7 @@ interface Player {
   conn: Conn | null;
   left: boolean;
   wantsRematch: boolean;
-  awayTimer: NodeJS.Timeout | undefined;
+  awayTimer: ReturnType<typeof setTimeout> | undefined;
   awayUntil: number | null;
 }
 
@@ -55,9 +55,9 @@ export interface Room {
   match: MatchState | null;
   /** The step the current timer belongs to. */
   timedStep: number;
-  timer: NodeJS.Timeout | undefined;
+  timer: ReturnType<typeof setTimeout> | undefined;
   deadline: number | null;
-  botTimer: NodeJS.Timeout | undefined;
+  botTimer: ReturnType<typeof setTimeout> | undefined;
   counted: boolean;
   wins: [number, number];
   ties: number;

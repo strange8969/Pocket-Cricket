@@ -28,6 +28,7 @@ For development, `npm run dev` rebuilds as you edit. Open http://localhost:5173.
 ```sh
 npm test            # rules, secrecy, bot and server
 npm run test:e2e    # full matches in real browsers
+npm run test:e2e:cloudflare    # the same, against the Cloudflare version
 ```
 
 The browser tests need Playwright's Chromium: `npx playwright install chromium`.
@@ -62,12 +63,29 @@ Everything about the rules is in `shared/rules.ts`: decks, results table, limits
 
 - `shared/engine.ts` is the whole match as a pure function: state and action in, new state out.
 - `shared/view.ts` is the only way state reaches a player. It leaves out the opponent's hidden cards and the umpire's.
+- `server/hub.ts` is what a connection may do. `server/app.ts` (Node) and `worker/index.ts` (Cloudflare) are thin layers around it.
 - `server/` runs rooms, clocks, reconnects, quick match and the bot. The bot sees the same view a person would.
 - `client/` draws what it is sent and sends back choices. `Stadium.tsx` is the ground behind every screen, and `HowToPlay.tsx` reads its numbers from the rules.
 
 Matches live in memory, so restarting the server ends them.
 
 ## Deploy it
+
+### Cloudflare
+
+Needs a Cloudflare account. `wrangler.jsonc` holds the settings, including the name that starts the free `workers.dev` address.
+
+```sh
+npx wrangler login        # once, opens the browser
+npm run dev:cloudflare    # optional: try the Cloudflare version on this computer
+npm run deploy
+```
+
+- All matches live in the memory of one Durable Object, so deploying again ends them. Cloudflare can restart it too, though rarely.
+- That object runs near whoever connects to it first. Players far from there will notice a longer delay.
+- The object is kept awake while anyone is connected or a match is waiting for its players, and that time counts towards the daily free limit.
+
+### Anywhere else
 
 Any host that runs a long-lived Node process with WebSockets will do:
 

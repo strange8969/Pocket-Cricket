@@ -42,8 +42,8 @@ class Client {
 const until = (check: () => unknown, timeout = 3000) =>
   expect.poll(() => Boolean(check()), { timeout, interval: 5 }).toBe(true);
 
-async function setup(timings: Partial<Timings> = {}, burst?: number) {
-  const server = createGameServer(timings, burst);
+async function setup(timings: Partial<Timings> = {}, burst?: number, pingEvery?: number) {
+  const server = createGameServer(timings, burst, pingEvery);
   await new Promise<void>((done) => server.http.listen(0, '127.0.0.1', done));
   cleanup.push(() => server.close());
   const base = `127.0.0.1:${(server.http.address() as AddressInfo).port}`;
@@ -258,6 +258,17 @@ describe('leaving and coming back', () => {
     await until(() => hard.room && a.has('replaced'));
     a.act(simple(a.match)); // the old tab no longer has a seat
     await until(() => a.errors().length === 1);
+  });
+
+  it('drops a connection that stops answering, and keeps one that does', async () => {
+    const { connect } = await setup({}, undefined, 60);
+    const [quiet, awake] = await Promise.all([connect(), connect()]);
+    awake.ws.on('message', (d) => { if (JSON.parse(String(d)).t === 'ping') awake.send({ t: 'pong' }); });
+    quiet.send({ t: 'create', name: 'Quiet' });
+    awake.send({ t: 'create', name: 'Awake' });
+    await until(() => quiet.closed !== null);
+    await new Promise((r) => setTimeout(r, 200));
+    expect(awake.closed).toBeNull();
   });
 
   it('frees rooms nobody is using', async () => {

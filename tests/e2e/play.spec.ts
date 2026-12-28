@@ -297,3 +297,27 @@ test('the start screen fits a very small phone', async ({ browser }) => {
   await expect(page.getByRole('button', { name: 'Play a friend' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('files are sent the way the page needs them', async ({ request }) => {
+  const page = await request.get('/');
+  expect(page.headers()['content-security-policy']).toContain("default-src 'self'");
+  const html = await page.text();
+  const invited = await request.get('/r/ABC234');
+  expect(await invited.text()).toBe(html);
+  expect(invited.headers()['referrer-policy']).toBe('no-referrer');
+  expect((await request.get('/nothing-here')).status()).toBe(404);
+  expect(await (await request.get('/healthz')).text()).toBe('ok');
+
+  const script = await (await request.get(/src="([^"]+\.js)"/.exec(html)![1]!)).text();
+  const video = /\/assets\/how-to-play-[^"'`]+\.mp4/.exec(script)![0];
+  const whole = await request.get(video);
+  expect(whole.status()).toBe(200);
+  expect(whole.headers()['content-type']).toBe('video/mp4');
+  expect(whole.headers()['cache-control']).toContain('immutable');
+  const body = await whole.body();
+  const part = await request.get(video, { headers: { Range: 'bytes=100-299' } });
+  expect(part.status()).toBe(206);
+  expect(part.headers()['content-range']).toBe(`bytes 100-299/${body.length}`);
+  expect((await part.body()).equals(body.subarray(100, 300))).toBe(true);
+  expect((await request.get(video, { headers: { Range: `bytes=${body.length}-` } })).status()).toBe(416);
+});
